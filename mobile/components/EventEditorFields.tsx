@@ -109,9 +109,12 @@ export function EventEditorFields({
       <FieldLabel>Ubicación / dirección</FieldLabel>
       <TextInput
         className={inputClass}
-        style={{ fontFamily: 'Inter_500Medium' }}
-        placeholder="Av. Reforma 120, Xalapa"
+        style={{ fontFamily: 'Inter_500Medium', minHeight: 56 }}
+        placeholder="Calle, número, colonia, ciudad, estado (ej. Av. Ávila Camacho 15, Centro, Xalapa, Ver.)"
         placeholderTextColor="#8d86a6"
+        multiline
+        numberOfLines={2}
+        textAlignVertical="top"
         value={values.location}
         onChangeText={(location) => onChange({ location })}
       />

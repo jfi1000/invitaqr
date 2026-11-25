@@ -70,6 +70,23 @@ export class BillingService {
       });
     }
 
+    const existingPending = await this.payments.findOne({
+      where: { eventId: event.id, plan, status: PaymentStatus.PENDING },
+    });
+    if (existingPending) {
+      try {
+        const existing = await this.stripe().checkout.sessions.retrieve(
+          existingPending.stripeSessionId!,
+        );
+        if (existing.status === 'open' && existing.url) {
+          return { url: existing.url };
+        }
+      } catch {
+        // sesión expirada o inválida, continuar a crear una nueva
+      }
+      await this.payments.delete(existingPending.id);
+    }
+
     const successUrl = this.returnUrl(
       returnUrls?.successUrl,
       'success',
@@ -281,12 +298,12 @@ export class BillingService {
       });
     }
     if (
-      event.status === EventStatus.CLOSED ||
-      event.status === EventStatus.CANCELLED
+      event.status !== EventStatus.DRAFT &&
+      event.status !== EventStatus.ACTIVE
     ) {
       throw new BadRequestException({
         error: 'EVENT_NOT_PAYABLE',
-        message: 'No se puede pagar un evento cerrado o cancelado',
+        message: 'Solo se puede pagar un evento activo o en borrador',
       });
     }
     return event;
