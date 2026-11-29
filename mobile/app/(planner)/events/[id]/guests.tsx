@@ -8,7 +8,6 @@ import {
   Modal,
   Platform,
   Text,
-  TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -16,6 +15,7 @@ import { GuestItem } from '../../../../components/GuestItem'
 import { StatusBadge } from '../../../../components/StatusBadge'
 import { AppButton } from '../../../../components/ui/AppButton'
 import { FieldLabel } from '../../../../components/ui/FieldLabel'
+import { SuggestionInput } from '../../../../components/ui/SuggestionInput'
 import { Screen } from '../../../../components/ui/Screen'
 import { ScreenHeader } from '../../../../components/ui/ScreenHeader'
 import { GuestListSkeleton } from '../../../../components/ui/screen-skeletons'
@@ -424,7 +424,7 @@ export default function GuestsScreen() {
           {mode === 'one' ? (
             <>
               <FieldLabel>Nombre</FieldLabel>
-              <TextInput
+              <SuggestionInput
                 className={inputClass(Boolean(fieldErrors.name))}
                 placeholder="Ana López"
                 placeholderTextColor="#8d86a6"
@@ -435,7 +435,7 @@ export default function GuestsScreen() {
                 }}
               />
               <FieldLabel>Teléfono</FieldLabel>
-              <TextInput
+              <SuggestionInput
                 className={inputClass(Boolean(fieldErrors.contact))}
                 placeholder="5512345678"
                 keyboardType="phone-pad"
@@ -447,7 +447,7 @@ export default function GuestsScreen() {
                 }}
               />
               <FieldLabel>Correo</FieldLabel>
-              <TextInput
+              <SuggestionInput
                 className={inputClass(Boolean(fieldErrors.contact))}
                 placeholder="ana@correo.com"
                 autoCapitalize="none"
@@ -460,7 +460,7 @@ export default function GuestsScreen() {
                 }}
               />
               <FieldLabel>Acompañantes autorizados</FieldLabel>
-              <TextInput
+              <SuggestionInput
                 className={inputClass(Boolean(fieldErrors.companions))}
                 placeholder="0"
                 keyboardType="number-pad"
@@ -482,7 +482,7 @@ export default function GuestsScreen() {
               {hasTables ? (
                 <>
                   <FieldLabel>Mesa</FieldLabel>
-                  <TextInput
+                  <SuggestionInput
                     className={inputClass(Boolean(fieldErrors.table))}
                     placeholder={tableCount ? `1 a ${tableCount}` : 'Ej. 5'}
                     keyboardType="number-pad"
@@ -529,7 +529,7 @@ export default function GuestsScreen() {
             </>
           ) : (
             <>
-              <TextInput
+              <SuggestionInput
                 className={`mt-2 min-h-40 ${inputClass(Boolean(fieldErrors.text))}`}
                 multiline
                 placeholder={'Ana López 5512345678\nLuis Pérez luis@correo.com'}

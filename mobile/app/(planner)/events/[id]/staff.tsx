@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
-import { Alert, FlatList, Modal, Platform, Text, TextInput, View } from 'react-native'
+import { Alert, FlatList, Modal, Platform, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { StatusBadge } from '../../../../components/StatusBadge'
 import { AppButton } from '../../../../components/ui/AppButton'
 import { FieldLabel } from '../../../../components/ui/FieldLabel'
+import { SuggestionInput } from '../../../../components/ui/SuggestionInput'
 import { Screen } from '../../../../components/ui/Screen'
 import { ScreenHeader } from '../../../../components/ui/ScreenHeader'
 import { StaffListSkeleton } from '../../../../components/ui/screen-skeletons'
@@ -167,7 +168,7 @@ export default function EventStaffScreen() {
               onBack={() => setInviteOpen(false)}
             />
             <FieldLabel>Nombre</FieldLabel>
-            <TextInput
+            <SuggestionInput
               className="rounded-2xl border border-line bg-white px-4 py-4 text-base text-inkwell"
               style={{ fontFamily: 'Inter_500Medium' }}
               placeholder="María Acceso"
@@ -176,7 +177,7 @@ export default function EventStaffScreen() {
               onChangeText={setName}
             />
             <FieldLabel>Correo</FieldLabel>
-            <TextInput
+            <SuggestionInput
               className="rounded-2xl border border-line bg-white px-4 py-4 text-base text-inkwell"
               style={{ fontFamily: 'Inter_500Medium' }}
               placeholder="staff@correo.com"

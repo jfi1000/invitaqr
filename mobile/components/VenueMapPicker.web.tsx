@@ -1,12 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  ActivityIndicator,
-  Linking,
-  Modal,
-  Pressable,
-  Text,
-  View,
-} from 'react-native'
+import { Linking, Modal, Pressable, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { geocodeAddress, mapsUrl, type GeoPoint } from '../lib/venue'
 import { type as typography } from '../lib/typography'
@@ -75,9 +68,11 @@ function loadLeaflet(): Promise<LeafletNs> {
 
 function TouchMap({
   point,
+  zoom = 16,
   onChange,
 }: {
   point: GeoPoint
+  zoom?: number
   onChange: (next: GeoPoint) => void
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -112,7 +107,7 @@ function TouchMap({
       map = L.map(containerRef.current, {
         zoomControl: true,
         attributionControl: true,
-      }).setView([point.latitude, point.longitude], 16)
+      }).setView([point.latitude, point.longitude], zoom)
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap',
@@ -291,29 +286,38 @@ export function VenueMapPicker({
               minHeight: 280,
             }}
           >
-            {loading ? (
-              <View className="flex-1 items-center justify-center">
-                <ActivityIndicator color="#4334d6" />
-                <Text style={[typography.body, { marginTop: 10 }]}>
-                  Buscando dirección…
-                </Text>
-              </View>
-            ) : point ? (
+            {visible ? (
               <TouchMap
                 key={mapKey}
-                point={point}
+                zoom={point ? 16 : 5}
+                point={
+                  point ?? {
+                    latitude: 23.6345,
+                    longitude: -102.5528,
+                  }
+                }
                 onChange={(next) => {
                   setPoint(next)
                   setError(null)
                 }}
               />
-            ) : (
-              <View className="flex-1 items-center justify-center px-6">
-                <Text style={[typography.body, { textAlign: 'center' }]}>
-                  Escribe una dirección y vuelve a abrir el mapa.
-                </Text>
+            ) : null}
+            {loading ? (
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  top: 12,
+                  alignSelf: 'center',
+                  backgroundColor: '#ffffff',
+                  borderRadius: 999,
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
+                }}
+              >
+                <Text style={typography.caption}>Buscando dirección…</Text>
               </View>
-            )}
+            ) : null}
           </View>
 
           {error ? (

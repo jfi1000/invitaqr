@@ -4,11 +4,10 @@ import {
   Linking,
   Modal,
   Pressable,
-  StyleSheet,
   Text,
   View,
 } from 'react-native'
-import MapView, { Marker, type Region } from 'react-native-maps'
+import MapView, { Marker, UrlTile, type Region } from 'react-native-maps'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { geocodeAddress, mapsUrl, type GeoPoint } from '../lib/venue'
 import { type as typography } from '../lib/typography'
@@ -48,6 +47,14 @@ function regionFor(
   }
 }
 
+/** Vista de México para que el mapa pinte aunque la dirección aún no se encuentre. */
+const FALLBACK_REGION: Region = {
+  latitude: 23.6345,
+  longitude: -102.5528,
+  latitudeDelta: 14,
+  longitudeDelta: 14,
+}
+
 export function VenueMapPicker({
   visible,
   venueName,
@@ -62,11 +69,12 @@ export function VenueMapPicker({
   const mapRef = useRef<MapView>(null)
   const starting = savedPoint(initial)
   const [mapReady, setMapReady] = useState(false)
+  const [mapHeight, setMapHeight] = useState(280)
   const [point, setPoint] = useState<GeoPoint | null>(starting)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [region, setRegion] = useState<Region | null>(
-    starting ? regionFor(starting) : null,
+  const [region, setRegion] = useState<Region>(
+    starting ? regionFor(starting) : FALLBACK_REGION,
   )
 
   useEffect(() => {
@@ -89,12 +97,14 @@ export function VenueMapPicker({
     async function locate() {
       const query = [venueName, address].filter((part) => part.trim()).join(', ')
       if (!query) {
-        setError('Escribe el nombre del lugar o la dirección para ubicar el mapa')
+        setRegion(FALLBACK_REGION)
+        setError('Escribe calle, ciudad o estado. También puedes tocar el mapa.')
         setPoint(null)
-        setRegion(null)
+        setLoading(false)
         return
       }
 
+      setRegion(FALLBACK_REGION)
       setLoading(true)
       setError(null)
       try {
@@ -107,11 +117,8 @@ export function VenueMapPicker({
         })
         if (cancelled) return
         if (!found) {
-          setError(
-            'No encontramos esa dirección. Revisa el texto o toca el mapa cuando aparezca una zona cercana.',
-          )
+          setError('No encontramos esa dirección. Toca el mapa para marcar el punto.')
           setPoint(null)
-          setRegion(null)
           return
         }
         const next = regionFor(found, found.approximate ? 0.04 : 0.01)
@@ -143,6 +150,11 @@ export function VenueMapPicker({
     }
   }, [visible, venueName, address, street, city, state, initial?.latitude, initial?.longitude])
 
+  useEffect(() => {
+    if (!visible || !mapReady) return
+    mapRef.current?.animateToRegion(region, 300)
+  }, [visible, mapReady, region])
+
   return (
     <Modal
       visible={visible}
@@ -165,35 +177,23 @@ export function VenueMapPicker({
           </Text>
 
           <View
+            onLayout={(event) => {
+              const next = Math.round(event.nativeEvent.layout.height)
+              if (next > 0) setMapHeight(next)
+            }}
             style={{
               flex: 1,
+              minHeight: 280,
               borderRadius: 24,
-              overflow: 'hidden',
               borderWidth: 1,
               borderColor: '#e6e2f2',
               backgroundColor: '#eef0f7',
-              minHeight: 280,
             }}
           >
-            {loading || !region || !mapReady ? (
-              <View className="flex-1 items-center justify-center">
-                {loading || (region && !mapReady) ? (
-                  <>
-                    <ActivityIndicator color="#4334d6" />
-                    <Text style={[typography.body, { marginTop: 10 }]}>
-                      {loading ? 'Buscando dirección…' : 'Abriendo mapa…'}
-                    </Text>
-                  </>
-                ) : (
-                  <Text style={[typography.body, { textAlign: 'center', paddingHorizontal: 16 }]}>
-                    No hay mapa aún. Revisa la dirección e inténtalo de nuevo.
-                  </Text>
-                )}
-              </View>
-            ) : (
+            {mapReady ? (
               <MapView
                 ref={mapRef}
-                style={StyleSheet.absoluteFill}
+                style={{ width: '100%', height: mapHeight }}
                 initialRegion={region}
                 onMapReady={() => {
                   mapRef.current?.animateToRegion(region, 1)
@@ -204,6 +204,11 @@ export function VenueMapPicker({
                   setError(null)
                 }}
               >
+                <UrlTile
+                  urlTemplate="https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png"
+                  maximumZ={19}
+                  tileSize={256}
+                />
                 {point ? (
                   <Marker
                     coordinate={{
@@ -221,7 +226,32 @@ export function VenueMapPicker({
                   />
                 ) : null}
               </MapView>
+            ) : (
+              <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                <ActivityIndicator color="#4334d6" />
+                <Text style={[typography.body, { marginTop: 10 }]}>Abriendo mapa…</Text>
+              </View>
             )}
+            {loading && mapReady ? (
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  top: 12,
+                  alignSelf: 'center',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 8,
+                  backgroundColor: '#ffffff',
+                  borderRadius: 999,
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
+                }}
+              >
+                <ActivityIndicator color="#4334d6" size="small" />
+                <Text style={typography.caption}>Buscando dirección…</Text>
+              </View>
+            ) : null}
           </View>
 
           {error ? (
