@@ -11,6 +11,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { hydrateSession } from '../stores/auth.store'
 import { useAuthStore } from '../stores/auth.store'
 import { queryClient } from '../lib/query'
+import { useResumeInputKeyboard } from '../lib/resume-keyboard'
 import '../global.css'
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined)
@@ -52,6 +53,7 @@ function AuthGate() {
 }
 
 export default function RootLayout() {
+  useResumeInputKeyboard()
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
