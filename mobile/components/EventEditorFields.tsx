@@ -1,10 +1,11 @@
 import * as ImagePicker from 'expo-image-picker'
 import { useMemo, useState } from 'react'
-import { Image, Pressable, Switch, Text, TextInput, View } from 'react-native'
+import { Image, Pressable, Switch, Text, View } from 'react-native'
 import { DateTimeField } from './DateTimeField'
 import { VenueMapPicker } from './VenueMapPicker'
 import { FieldLabel } from './ui/FieldLabel'
 import { AppButton } from './ui/AppButton'
+import { SuggestionInput } from './ui/SuggestionInput'
 import { eventLogo } from '../lib/brand'
 import type { EventPlan, EventType } from '../lib/types'
 
@@ -91,47 +92,42 @@ export function EventEditorFields({
   return (
     <View>
       <FieldLabel>Nombre</FieldLabel>
-      <TextInput
+      <SuggestionInput
         className={inputClass}
-        style={{ fontFamily: 'Inter_500Medium' }}
+        style={{ fontFamily: 'Inter_500Medium', color: '#111111' }}
         placeholder="Boda de Ana y Luis"
-        placeholderTextColor="#8d86a6"
         value={values.name}
         onChangeText={(name) => onChange({ name })}
       />
       <FieldLabel>Nombre del lugar</FieldLabel>
-      <TextInput
+      <SuggestionInput
         className={inputClass}
-        style={{ fontFamily: 'Inter_500Medium' }}
+        style={{ fontFamily: 'Inter_500Medium', color: '#111111' }}
         placeholder="Salón Jardín Las Palmas"
-        placeholderTextColor="#8d86a6"
         value={values.venueName}
         onChangeText={(venueName) => onChange({ venueName })}
       />
       <FieldLabel>Calle y número</FieldLabel>
-      <TextInput
+      <SuggestionInput
         className={inputClass}
         style={{ fontFamily: 'Inter_500Medium', color: '#111111' }}
         placeholder="Av. Independencia 450"
-        placeholderTextColor="#8d86a6"
         value={values.street}
         onChangeText={(street) => onChange({ street, latitude: null, longitude: null })}
       />
       <FieldLabel>Ciudad</FieldLabel>
-      <TextInput
+      <SuggestionInput
         className={inputClass}
         style={{ fontFamily: 'Inter_500Medium', color: '#111111' }}
         placeholder="Xalapa"
-        placeholderTextColor="#8d86a6"
         value={values.city}
         onChangeText={(city) => onChange({ city, latitude: null, longitude: null })}
       />
       <FieldLabel>Estado</FieldLabel>
-      <TextInput
+      <SuggestionInput
         className={inputClass}
         style={{ fontFamily: 'Inter_500Medium', color: '#111111' }}
         placeholder="Veracruz"
-        placeholderTextColor="#8d86a6"
         value={values.state}
         onChangeText={(state) => onChange({ state, latitude: null, longitude: null })}
       />
@@ -139,7 +135,7 @@ export function EventEditorFields({
         <Text className="text-sm text-mute" style={{ fontFamily: 'Inter_500Medium', color: '#2a2348' }}>
           {pin
             ? `Pin listo · ${pin.latitude.toFixed(5)}, ${pin.longitude.toFixed(5)}`
-            : 'Escribe la dirección y selecciona una sugerencia, o ubica el mapa manualmente.'}
+            : 'Escribe calle, ciudad y estado, o marca el punto en el mapa.'}
         </Text>
         <AppButton
           className="mt-3"
@@ -209,13 +205,13 @@ export function EventEditorFields({
           {values.hasTables ? (
             <>
               <FieldLabel>Número de mesas</FieldLabel>
-              <TextInput
+              <SuggestionInput
                 className={inputClass}
+                style={{ fontFamily: 'Inter_500Medium', color: '#111111' }}
                 keyboardType="number-pad"
                 value={values.tableCount}
                 onChangeText={(tableCount) => onChange({ tableCount })}
                 placeholder="12"
-                placeholderTextColor="#8d86a6"
               />
             </>
           ) : null}
@@ -240,12 +236,12 @@ export function EventEditorFields({
           {values.hasZones ? (
             <>
               <FieldLabel>Zonas</FieldLabel>
-              <TextInput
+              <SuggestionInput
                 className={inputClass}
+                style={{ fontFamily: 'Inter_500Medium', color: '#111111' }}
                 value={values.zones}
                 onChangeText={(zones) => onChange({ zones })}
                 placeholder="General, VIP, Staff"
-                placeholderTextColor="#8d86a6"
               />
             </>
           ) : null}
